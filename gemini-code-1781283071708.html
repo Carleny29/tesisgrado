@@ -1,0 +1,574 @@
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, sans-serif); }
+
+#pres { position: relative; width: 100%; min-height: 560px; overflow: hidden; }
+
+.slide { display: none; flex-direction: column; padding: 2rem 2rem 1.5rem; min-height: 560px; }
+.slide.active { display: flex; }
+
+/* Nav bar */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  position: sticky; top: 0; z-index: 10;
+}
+.nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav-pill {
+  padding: 4px 10px; border-radius: 20px; font-size: 12px; cursor: pointer;
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent; color: var(--color-text-secondary);
+  transition: all 0.2s;
+}
+.nav-pill.active, .nav-pill:hover {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: transparent;
+}
+.nav-btns { display: flex; gap: 8px; }
+.nav-btn {
+  padding: 6px 16px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent; color: var(--color-text-primary);
+  font-size: 13px; cursor: pointer; transition: all 0.18s;
+}
+.nav-btn:hover { background: var(--color-background-secondary); }
+.nav-btn:active { transform: scale(0.97); }
+.nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Slide header */
+.slide-tag {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--color-text-info);
+  margin-bottom: 6px;
+}
+.slide-title {
+  font-size: 20px; font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 4px; line-height: 1.3;
+}
+.slide-sub {
+  font-size: 13px; color: var(--color-text-secondary);
+  margin-bottom: 1.5rem; line-height: 1.5;
+}
+
+/* Flow diagram */
+.flow { display: flex; flex-direction: column; gap: 0; align-items: center; width: 100%; }
+.flow-row { display: flex; gap: 10px; justify-content: center; align-items: stretch; flex-wrap: wrap; width: 100%; }
+.flow-connector { display: flex; justify-content: center; align-items: center; height: 28px; }
+.flow-connector .arrow { font-size: 20px; color: var(--color-text-tertiary); }
+
+.fbox {
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.18s;
+  flex: 1; min-width: 140px; max-width: 220px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.fbox:hover { border-color: var(--color-border-info); background: var(--color-background-info); }
+.fbox .fb-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.fbox .fb-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+.fbox .fb-sub { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; }
+
+.fbox.blue { background: #E6F1FB; border-color: #B5D4F4; }
+.fbox.blue .fb-label { color: #185FA5; }
+.fbox.blue:hover { background: #B5D4F4; }
+.fbox.teal { background: #E1F5EE; border-color: #9FE1CB; }
+.fbox.teal .fb-label { color: #0F6E56; }
+.fbox.teal:hover { background: #9FE1CB; }
+.fbox.amber { background: #FAEEDA; border-color: #FAC775; }
+.fbox.amber .fb-label { color: #854F0B; }
+.fbox.amber:hover { background: #FAC775; }
+.fbox.coral { background: #FAECE7; border-color: #F0997B; }
+.fbox.coral .fb-label { color: #993C1D; }
+.fbox.coral:hover { background: #F0997B; }
+.fbox.purple { background: #EEEDFE; border-color: #AFA9EC; }
+.fbox.purple .fb-label { color: #534AB7; }
+.fbox.purple:hover { background: #AFA9EC; }
+
+/* Timeline / cronograma */
+.cron-header {
+  display: grid; grid-template-columns: 1fr repeat(4,70px);
+  gap: 6px; padding: 6px 8px;
+  font-size: 11px; font-weight: 500; color: var(--color-text-secondary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.cron-row {
+  display: grid; grid-template-columns: 1fr repeat(4,70px);
+  gap: 6px; padding: 7px 8px; align-items: center;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  font-size: 12px;
+}
+.cron-row:hover { background: var(--color-background-secondary); }
+.cron-obj {
+  font-size: 12px; font-weight: 500; color: var(--color-text-info);
+  padding: 8px 8px 4px; margin-top: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.cron-obj .badge {
+  font-size: 10px; font-weight: 500; padding: 2px 8px;
+  border-radius: 20px; display: inline-block;
+}
+.dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500; margin: auto;
+}
+.dot.on { background: var(--color-background-info); color: var(--color-text-info); }
+.dot.off { color: transparent; }
+
+/* Zoom overlay */
+#zoom-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 100; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.65);
+}
+#zoom-overlay.open { display: flex; }
+.zoom-card {
+  background: #F4F9FF;
+  border: 3px solid #185FA5;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 480px; width: 90%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.zoom-title { 
+  font-size: 18px; 
+  font-weight: 600; 
+  margin-bottom: 12px; 
+  color: #185FA5; 
+  border-bottom: 1px solid #B5D4F4; 
+  padding-bottom: 8px;
+}
+.zoom-body { 
+  font-size: 14px; 
+  color: #222222; 
+  line-height: 1.6; 
+}
+.zoom-body ul { padding-left: 1.2rem; margin-top: 6px; }
+.zoom-body ul li { margin-bottom: 4px; }
+.zoom-close {
+  margin-top: 1.5rem; font-size: 14px; padding: 8px 24px; font-weight: bold;
+  border-radius: 6px;
+  border: none;
+  background: #185FA5;
+  cursor: pointer; color: #FFFFFF;
+  transition: background 0.2s;
+  float: right;
+}
+.zoom-close:hover { background: #114B85; }
+.zoom-card::after { content: ""; display: table; clear: both; }
+
+/* Slide counter */
+.slide-counter { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }
+
+.hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: auto; padding-top: 12px; }
+</style>
+
+<div id="pres">
+
+<div class="nav-bar">
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="goSlide(0)">Inicio</button>
+    <button class="nav-pill" onclick="goSlide(1)">Obj. 1 – Fibra</button>
+    <button class="nav-pill" onclick="goSlide(2)">Obj. 2 – Pasta</button>
+    <button class="nav-pill" onclick="goSlide(3)">Obj. 3 – Durabilidad</button>
+    <button class="nav-pill" onclick="goSlide(4)">Consolidación</button>
+    <button class="nav-pill" onclick="goSlide(5)">Cronograma</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="slide-counter" id="counter">1 / 6</span>
+    <div class="nav-btns">
+      <button class="nav-btn" id="btn-prev" onclick="prevSlide()" disabled>← Atrás</button>
+      <button class="nav-btn" id="btn-next" onclick="nextSlide()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<div class="slide active" id="s0">
+  <div class="slide-tag">Tesis de grado · INTEC</div>
+  <div class="slide-title">Cascarilla de arroz como refuerzo en pastas de cemento</div>
+  <div class="slide-sub">Investigadora: Carleny Rojas · Centro ejecutor: INTEC<br>Haz clic en cualquier bloque para ver más detalles.</div>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="fbox blue" onclick="openZoom('prep','Preparación de la fibra','Recolección, lavado, secado, trituración y tamizado a 0.6 mm de la cascarilla de arroz. Base: 30 muestras (N=30).')">
+        <span class="fb-label blue">Base</span>
+        <span class="fb-title">Preparación de la fibra</span>
+        <span class="fb-sub">N=30 muestras · 0.6 mm</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox blue" onclick="openZoom('obj1','Objetivo 1 – Tratamientos químicos','')">
+        <span class="fb-label">Obj. 1</span>
+        <span class="fb-title">Tratamientos químicos</span>
+        <span class="fb-sub">NaOH · Na₂CO₃ · Ca(OH)₂</span>
+      </div>
+      <div class="fbox blue" onclick="openZoom('obj2','Objetivo 2 – Comportamiento mecánico','Comparación de pasta control vs 2%, 3.5% y 5% de fibra (tratada vs sin tratar). Pruebas Vicat, tiempos de fraguado, compresión a 7/14/28 días y 180 días. Análisis SEM de la ITZ.')">
+        <span class="fb-label">Obj. 2</span>
+        <span class="fb-title">Comportamiento mecánico</span>
+        <span class="fb-sub">2% · 3.5% · 5% de fibra</span>
+      </div>
+      <div class="fbox blue" onclick="openZoom('obj3','Objetivo 3 – Durabilidad salina','Inmersión en NaCl 5%. Monitoreo de pérdida de masa y resistencia residual a 28, 56 y 180 días. Prueba UPV (no destructiva). Evaluación de lixiviación y mineralización.')">
+        <span class="fb-label">Obj. 3</span>
+        <span class="fb-title">Durabilidad salina</span>
+        <span class="fb-sub">28 · 56 · 180 días</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox purple" onclick="openZoom('cons','Consolidación y análisis','ANOVA multifactorial al 95% de confianza. Post-hoc Tukey/LSD. Cruces mecánicos + durabilidad. Redacción y defensa del documento final.')">
+        <span class="fb-label">Cierre</span>
+        <span class="fb-title">Análisis estadístico + redacción</span>
+        <span class="fb-sub">ANOVA · Tukey · defensa</span>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Haz clic en cualquier bloque para ampliar · Navega con los botones o las pestañas</p>
+</div>
+
+<div class="slide" id="s1">
+  <div class="slide-tag">Objetivo específico 1</div>
+  <div class="slide-title">Tratamientos químicos sobre la fibra de cascarilla de arroz</div>
+  <div class="slide-sub">Evaluar el efecto de NaOH, Na₂CO₃ y Ca(OH)₂ en concentraciones 1%, 5% y 10% sobre composición y morfología.</div>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="fbox teal" onclick="openZoom('a1','A1 – Preparación y tamizado','Lavado y secado al aire (24 h). Trituración en molino de alta velocidad. Tamizado estricto a 0.6 mm para homogeneizar las 30 muestras (N=30). Preparación de soluciones acuosas al 1%, 5% y 10% p/v.')">
+        <span class="fb-label">Actividad 1</span>
+        <span class="fb-title">Preparación y tamizado</span>
+        <span class="fb-sub">0.6 mm · N=30 · Trim. 1</span>
+      </div>
+      <div class="fbox teal" onclick="openZoom('a2','A2 – Soluciones alcalinas','Preparación de soluciones acuosas de NaOH, Na₂CO₃ y Ca(OH)₂ a 1%, 5% y 10% (p/v) en agua destilada. Verificación de concentraciones.')">
+        <span class="fb-label">Actividad 2</span>
+        <span class="fb-title">Preparación de soluciones</span>
+        <span class="fb-sub">3 químicos × 3 conc. · Trim. 1</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox teal" onclick="openZoom('a3','A3 – Aplicación de tratamientos','Inmersión 24 h a ~27 °C. Relación sólido-líquido controlada. Filtrado, enjuague con agua destilada hasta pH neutro. Secado al aire/horno. Protocolo validado por Ndazi et al. (2007).')">
+        <span class="fb-label">Actividad 3</span>
+        <span class="fb-title">Aplicación de tratamientos</span>
+        <span class="fb-sub">24 h · pH neutro · Trim. 1</span>
+      </div>
+      <div class="fbox teal" onclick="openZoom('a4','A4 – Caracterización base (9 experimentos)','')">
+        <span class="fb-label">Actividad 4</span>
+        <span class="fb-title">Caracterización base</span>
+        <span class="fb-sub">Chesson-Datta + FTIR · Trim. 1</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox teal" onclick="openZoom('a5','A5 – Réplicas (20 muestras restantes)','18 muestras tratadas + 2 sin tratar. Mismo protocolo de inmersión y caracterización. Cierre del diseño estadístico simétrico (N=30 total).')">
+        <span class="fb-label">Actividad 5</span>
+        <span class="fb-title">Ejecución de réplicas</span>
+        <span class="fb-sub">18 tratadas + 2 control · Trim. 1</span>
+      </div>
+      <div class="fbox teal" onclick="openZoom('a6','A6 – Selección del tratamiento óptimo','ANOVA (Design Expert/SigmaPro). Criterio: mayor remoción de lignina/hemicelulosa sin degradar celulosa ni pérdida excesiva de rendimiento sólido. Bases: Bazargan et al. (2020).')">
+        <span class="fb-label">Actividad 6</span>
+        <span class="fb-title">Cruce de datos / óptimo</span>
+        <span class="fb-sub">ANOVA · sin costo · Trim. 1</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox amber" onclick="openZoom('a7','A7 – Análisis SEM morfológico','Fibra natural vs tratamiento óptimo. Recubrimiento con oro (0.01–0.1 µm, sputtering). SEM 15–20 kV. Comparación visual: destrucción de ceras/sílice y exposición de fibrillas. Método: Johar et al. (2012).')">
+        <span class="fb-label">Actividad 7</span>
+        <span class="fb-title">Análisis SEM morfológico</span>
+        <span class="fb-sub">Óptimo vs cruda · Trim. 2</span>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Haz clic en cada bloque para ver el detalle metodológico</p>
+</div>
+
+<div class="slide" id="s2">
+  <div class="slide-tag">Objetivo específico 2</div>
+  <div class="slide-title">Comportamiento mecánico de la pasta de cemento</div>
+  <div class="slide-sub">Comparar pasta control (0%) vs 2%, 3.5% y 5% de fibra tratada y sin tratar, en estado fresco y endurecido.</div>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="fbox coral" onclick="openZoom('b1','B1 – Estado fresco','Dosificaciones 2%, 3.5%, 5% respecto al peso del cemento. Consistencia Normal (Aguja Vicat 10 mm): penetración 10 ± 1 mm. Fraguado inicial: penetración 25 mm. Fraguado final: sin marca visible. ASTM C187 y C191.')">
+        <span class="fb-label">Actividad 1</span>
+        <span class="fb-title">Pruebas en estado fresco</span>
+        <span class="fb-sub">Vicat · ASTM C187/C191 · Trim. 2</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox coral" onclick="openZoom('b2','B2 – Probetas y compresión 7/14/28 días','Cubos 50×50×50 mm. Dos capas compactadas. Desmolde a 24 h. Curado en agua o cámara húmeda (95% HR, ~25 °C). Ruptura uniaxial a 7, 14 y 28 días (3 probetas/formulación, 1 mm/min). ASTM C109.')">
+        <span class="fb-label">Actividad 2</span>
+        <span class="fb-title">Compresión 7 · 14 · 28 días</span>
+        <span class="fb-sub">50 mm³ · ASTM C109 · Trim. 2</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox coral" onclick="openZoom('b3','B3 – Análisis microestructural SEM + ITZ','Fragmentos fracturados del mejor desempeño (esperado: 3.5% tratada) vs control. Detención de hidratación en alcohol/50 °C. Recubrimiento con oro. SEM 15–20 kV. Foco en la Zona de Transición Interfacial (ITZ): huecos, adherencia y cristales C-S-H.')">
+        <span class="fb-label">Actividad 3</span>
+        <span class="fb-title">SEM + Zona ITZ</span>
+        <span class="fb-sub">C-S-H · nucleación · Trim. 2</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox amber" onclick="openZoom('b4','B4 – Compresión a 180 días (largo plazo)','Mismas condiciones de curado húmedo estándar. Ruptura uniaxial al día 180. Cruce con resultados de 28 días para evaluar "envejecimiento". Verificación de mineralización (portlandita en lumen) e hidrólisis alcalina. Gu et al. (2022).')">
+        <span class="fb-label">Actividad 4</span>
+        <span class="fb-title">Compresión 180 días</span>
+        <span class="fb-sub">Envejecimiento · Trim. 4</span>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Haz clic en cada bloque para ver el detalle metodológico</p>
+</div>
+
+<div class="slide" id="s3">
+  <div class="slide-tag">Objetivo específico 3</div>
+  <div class="slide-title">Durabilidad ante ambiente salino</div>
+  <div class="slide-sub">Evaluar la resistencia a la degradación de las pastas reforzadas en solución agresiva (NaCl 5%).</div>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="fbox purple" onclick="openZoom('c1','C1 – Acondicionamiento e inmersión','Curado húmedo estándar de 28 días completado. Pesaje inicial de precisión. Inmersión completa en NaCl 5% a temperatura ambiente de laboratorio. Bases: Justin et al. (2025) y Marvila et al. (2020).')">
+        <span class="fb-label">Actividad 1</span>
+        <span class="fb-title">Inmersión en solución salina</span>
+        <span class="fb-sub">NaCl 5% · masa inicial · Trim. 2</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox purple" onclick="openZoom('c2','C2 – Evaluación a 28 y 56 días','Extracción, secado al aire y pesaje. % cambio de masa vs masa original. Compresión uniaxial. Velocidad de Pulso Ultrasónico (UPV) como método no destructivo. Comparación con probetas "gemelas" en agua limpia. Justin et al. (2025).')">
+        <span class="fb-label">Actividad 2</span>
+        <span class="fb-title">Evaluación 28 · 56 días</span>
+        <span class="fb-sub">UPV · pérdida de masa · Trim. 3</span>
+      </div>
+    </div>
+    <div class="flow-connector"><span class="arrow">↓</span></div>
+    <div class="flow-row">
+      <div class="fbox amber" onclick="openZoom('c3','C3 – Evaluación a 180 días','Extracción del último group. Pérdida de masa + compresión uniaxial. Evaluación de eficacia del tratamiento: ¿la capa de calcio evitó la infiltración iónica? Verificación de hinchamiento por absorción y lixiviación/mineralización severa. Wei & Meyer (2015).')">
+        <span class="fb-label">Actividad 3</span>
+        <span class="fb-title">Evaluación 180 días</span>
+        <span class="fb-sub">Lixiviación · mineralización · Trim. 4</span>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Haz clic en cada bloque para ver el detalle metodológico</p>
+</div>
+
+<div class="slide" id="s4">
+  <div class="slide-tag">Fase de cierre</div>
+  <div class="slide-title">Consolidación y análisis de resultados</div>
+  <div class="slide-sub">Cruce estadístico de los tres objetivos y redacción del documento final de tesis.</div>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="fbox teal" onclick="openZoom('d1','D1 – Análisis estadístico','Tabulación de todos los datos (lignina, tiempos de fraguado, resistencias, pérdida de masa, densidades). ANOVA multifactorial (MANOVA) al 95% de confianza. Variables: tipo de tratamiento, concentración (1/5/10%) y % adición de fibra (2/3.5/5%). Post-hoc: LSD de Fisher y test de Tukey.')">
+        <span class="fb-label">Actividad 1</span>
+        <span class="fb-title">Análisis estadístico integral</span>
+        <span class="fb-sub">ANOVA · Tukey · Trims. 3–4</span>
+      </div>
+      <div class="fbox purple" onclick="openZoom('d2','D2 – Redacción y defensa','Conclusiones: tratamiento óptimo + dosificación óptima (validar sinergia tratamiento 5/10% + dosificación 3.5%). Correcciones metodológicas del comité. Gráficos comparativos (barras con desviación estándar o superficies de respuesta). Defensa pública.')">
+        <span class="fb-label">Actividad 2</span>
+        <span class="fb-title">Redacción y presentación final</span>
+        <span class="fb-sub">Manuscrito · gráficos · Trim. 4</span>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Haz clic en cada bloque para ver el detalle</p>
+</div>
+
+<div class="slide" id="s5">
+  <div class="slide-tag">Cronograma por objetivo y actividad</div>
+  <div class="slide-title">Distribución temporal del proyecto</div>
+  <div class="slide-sub">Centro ejecutor: INTEC · Responsable: Carleny Rojas</div>
+
+  <div style="overflow-x:auto;width:100%">
+    <div style="min-width:480px">
+      <div class="cron-header">
+        <span>Actividad</span>
+        <span style="text-align:center">Trim. 1</span>
+        <span style="text-align:center">Trim. 2</span>
+        <span style="text-align:center">Trim. 3</span>
+        <span style="text-align:center">Trim. 4</span>
+      </div>
+
+      <div class="cron-obj">
+        <span class="badge" style="background:#E6F1FB;color:#185FA5">Obj. 1</span>
+        Tratamientos químicos sobre la fibra
+      </div>
+      <div class="cron-row">
+        <span>Preparación y tamizado (0.6 mm), N=30</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Preparación de soluciones alcalinas</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Aplicación de tratamientos a fibras tamizadas</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Caracterización base: control + 9 experimentos (Chesson/FTIR)</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Réplicas: 18 tratadas + 2 sin tratar</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Cruce de datos → selección del tratamiento óptimo</span>
+        <div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Análisis SEM morfológico (óptimo vs cruda)</span>
+        <div class="dot off">·</div><div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+
+      <div class="cron-obj">
+        <span class="badge" style="background:#FAECE7;color:#993C1D">Obj. 2</span>
+        Comportamiento mecánico de la pasta
+      </div>
+      <div class="cron-row">
+        <span>Preparación de probetas y pruebas en estado fresco</span>
+        <div class="dot off">·</div><div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Ruptura a 7, 14 y 28 días</span>
+        <div class="dot off">·</div><div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Ruptura a 180 días + análisis de envejecimiento</span>
+        <div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot on">●</div>
+      </div>
+
+      <div class="cron-obj">
+        <span class="badge" style="background:#EEEDFE;color:#534AB7">Obj. 3</span>
+        Durabilidad ante ambiente salino
+      </div>
+      <div class="cron-row">
+        <span>Preparación de soluciones salinas e inmersión</span>
+        <div class="dot off">·</div><div class="dot on">●</div><div class="dot off">·</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Evaluación de durabilidad a 28 y 56 días</span>
+        <div class="dot off">·</div><div class="dot off">·</div><div class="dot on">●</div><div class="dot off">·</div>
+      </div>
+      <div class="cron-row">
+        <span>Evaluación de durabilidad a 180 días</span>
+        <div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot on">●</div>
+      </div>
+
+      <div class="cron-obj">
+        <span class="badge" style="background:#E1F5EE;color:#0F6E56">Cierre</span>
+        Consolidación y redacción final
+      </div>
+      <div class="cron-row">
+        <span>Análisis y cruce de datos mecánicos y de durabilidad</span>
+        <div class="dot off">·</div><div class="dot off">·</div><div class="dot on">●</div><div class="dot on">●</div>
+      </div>
+      <div class="cron-row">
+        <span>Redacción, correcciones y presentación final</span>
+        <div class="dot off">·</div><div class="dot off">·</div><div class="dot off">·</div><div class="dot on">●</div>
+      </div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:1rem">● = actividad activa en ese trimestre</p>
+</div>
+
+</div><div id="zoom-overlay" onclick="closeZoom(event)">
+  <div class="zoom-card" onclick="event.stopPropagation()">
+    <div class="zoom-title" id="zoom-title"></div>
+    <div class="zoom-body" id="zoom-body"></div>
+    <button class="zoom-close" onclick="closeZoom()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+var current = 0;
+var total = 6;
+
+function goSlide(n) {
+  document.getElementById('s'+current).classList.remove('active');
+  document.querySelectorAll('.nav-pill')[current].classList.remove('active');
+  current = n;
+  document.getElementById('s'+current).classList.add('active');
+  document.querySelectorAll('.nav-pill')[current].classList.add('active');
+  document.getElementById('counter').textContent = (current+1) + ' / ' + total;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total-1;
+}
+function nextSlide() { if(current < total-1) goSlide(current+1); }
+function prevSlide() { if(current > 0) goSlide(current-1); }
+
+var zoomData = {
+  prep: ['Preparación inicial de la fibra', 'Recolección del lote de cascarilla de arroz. Lavado con abundante agua y secado al aire/sol durante 24 h. Trituración en molino de alta velocidad. Tamizado estricto a 0.6 mm para obtener exactamente las 30 muestras (N=30). <br><br>Metodología: Mafla (2009) para lavado y secado; Tariq et al. (2021) y Pereyra et al. (2022) para trituración y tamizado.'],
+  obj1: [
+    'Objetivo 1 – Tratamientos químicos',
+    '<b>Químicos:</b> NaOH, Na₂CO₃ y Ca(OH)₂<br>' +
+    '<b>Concentraciones:</b> 1%, 5% y 10% (p/v)<br>' +
+    '<b>Análisis:</b> Chesson-Datta + FTIR<br>' +
+    '<b>Morfología:</b> SEM de fibra cruda vs óptima<br><br>' +
+    '<div style="text-align:center; margin: 12px 0;">' +
+    '<img src="https://i.postimg.cc/wM2QmknT/cascarilla-de-arroz-tratada-con-hidroxido-de-calcio-SEM.png" alt="SEM cascarilla tratada vs sin tratar con Ca(OH)2" style="max-width:100%; max-height:220px; object-fit:contain; border-radius:6px; border:1px solid #ccc; margin-bottom:4px;">' +
+    '<div style="font-size:13px; font-weight:600; color:#185FA5; margin-bottom:4px;">SEM de cascarilla de arroz tratada con hidróxido de calcio, fibra sin tratar vs tratada</div>' +
+    '<div style="font-size:11px; color:#555; font-style:italic;">Fuente: Chabannes, M., Garcia-Diaz, E., Clerc, L., & Bénézet, J.-C. (2016)</div>' +
+    '</div><br>' +
+    'Meta: identificar el tratamiento que maximice remoción de lignina/hemicelulosa sin degradar celulosa.'
+  ],
+  obj2: ['Objetivo 2 – Comportamiento mecánico','<b>Dosificaciones:</b> 0% (control), 2%, 3.5%, 5%<br><b>Pruebas frescas:</b> Consistencia Normal + Tiempos de Fraguado (ASTM C187/C191)<br><b>Pruebas endurecidas:</b> Compresión uniaxial a 7, 14, 28 y 180 días (ASTM C109)<br><b>Microestructura:</b> SEM de la Zona de Transición Interfacial (ITZ)'],
+  obj3: ['Objetivo 3 – Durabilidad salina','<b>Medio agresivo:</b> NaCl 5%<br><b>Monitoreo:</b> pérdida de masa, compresión residual y UPV no destructivo<br><b>Tiempos:</b> 28, 56 y 180 días de inmersión<br><b>Meta:</b> verificar si el tratamiento químico mitiga la infiltración iónica y el hinchamiento de la fibra.'],
+  cons: ['Consolidación final','<b>Estadística:</b> ANOVA multifactorial (95% conf.) + post-hoc Tukey/LSD de Fisher<br><b>Variables independientes:</b> tipo de tratamiento, concentración (1/5/10%), dosificación de fibra (2/3.5/5%)<br><b>Resultado esperado:</b> validar sinergia entre tratamiento 5–10% y dosificación 3.5%<br><b>Entregable:</b> manuscrito de tesis + defensa pública'],
+  a1: ['A1 – Preparación y tamizado','Lavado y secado al aire (24 h). Trituración en molino de alta velocidad. Tamizado estricto a 0.6 mm. Preparación de soluciones acuosas (NaOH, Na₂CO₃, Ca(OH)₂) al 1%, 5% y 10% p/v en agua destilada.<br><br><b>Autores:</b> Mafla (2009); Tariq et al. (2021); Pereyra et al. (2022); concentraciones justificadas por Ndazi et al. (2007), Saeed-Ismaeilimoghadam y Wei & Meyer.'],
+  a2: ['A2 – Preparación de soluciones alcalinas','Mezcla con agua destilada a concentraciones exactas de 1%, 5% y 10% (p/v) para NaOH, Na₂CO₃ y Ca(OH)₂. Verificación de concentración antes de la inmersión.'],
+  a3: ['A3 – Aplicación de tratamientos','Inmersión durante 24 h a temperatura ambiente (~27 °C). Relación sólido-líquido controlada. Filtrado exhaustivo y enjuague con agua destilada hasta alcanzar pH neutro (crítico para dosis del 10%). Secado al aire/horno hasta peso constante.<br><br><b>Autores:</b> Protocolo validado por Ndazi et al. (2007).'],
+  a4: [
+    'A4 – Caracterización base (9 experimentos)',
+    '1 muestra control (sin tratar) + 9 muestras base.<br><br>' +
+    '<b>Chesson-Datta:</b> Hemicelulosa=(b-c)/a · Celulosa=(c-d)/a · Lignina=(d-e)/a<br>' +
+    '<b>FTIR:</b> Bandas 1730–1740 cm⁻¹ (C=O hemicelulosa) y 1505–1510 cm⁻¹ (aromáticos lignina).<br><br>' +
+    '<div style="text-align:center; margin: 12px 0;">' +
+    '<img src="https://i.postimg.cc/XJ64mKqt/Captura-de-pantalla-2026-06-12-124506.png" alt="FTIR cascarilla tratada vs sin tratar" style="max-width:100%; max-height:220px; object-fit:contain; border-radius:6px; border:1px solid #ccc; margin-bottom:4px;">' +
+    '<div style="font-size:13px; font-weight:600; color:#185FA5; margin-bottom:4px;">Espectro FTIR de cascarilla de arroz tratada y sin tratar con tratamiento alcalino</div>' +
+    '<div style="font-size:11px; color:#555; font-style:italic;">Fuente: Chabannes, M., Garcia-Diaz, E., Clerc, L., & Bénézet, J.-C. (2016)</div>' +
+    '</div><br>' +
+    '<b>Autores:</b> Chesson & Datta (1981); Novia et al. (2022); Chabannes et al. (2016); Sánchez-Echeverri et al. (2020).'
+  ],
+  a5: ['A5 – Ejecución de réplicas','20 muestras restantes (18 tratadas + 2 sin tratar). Mismo protocolo de inmersión y lavado. Cierre del diseño estadístico simétrico (N=30 total con el control y los 9 base).'],
+  a6: ['A6 – Selección del tratamiento óptimo','ANOVA con Design Expert o SigmaPro. Criterio de selección: mayor remoción de lignina y hemicelulosa sin causar degradación destructiva de celulosa ni pérdida excesiva del rendimiento sólido.<br><br><b>Autores:</b> Bazargan et al. (2020); Demir Delil et al. (2019).'],
+  a7: ['A7 – Análisis SEM morfológico','Fibra cruda vs tratamiento óptimo. Fijación en cinta de carbono. Recubrimiento con oro (0.01–0.1 µm) mediante sputtering en argón. SEM 15–20 kV, bajo vacío. Evaluación de destrucción de capa de ceras/sílice y exposición de fibrillas.<br><br><b>Autores:</b> Johar et al. (2012); Silva et al. (2024); Sánchez-Echeverri et al. (2020).'],
+  b1: ['B1 – Estado fresco','Dosificaciones 2%, 3.5%, 5% respecto al peso del cemento. <br><b>Consistencia Normal:</b> Aguja Vicat 10 mm → penetración 10 ± 1 mm en 30 s (ASTM C187).<br><b>Fraguado:</b> Aguja 1 mm → inicial: 25 mm; final: sin marca visible (ASTM C191).<br><br><b>Autores:</b> Pereyra et al. (2022); Serrano et al. (2012); Aigaje & Chalco (2021).'],
+  b2: ['B2 – Compresión 7/14/28 días','Cubos 50×50×50 mm. Dos capas compactadas (varilla o mesa vibratoria). Desmolde 24 h. Curado sumergido o cámara húmeda (95% HR, ~25 °C). Ruptura uniaxial a 1 mm/min. 3 probetas/formulación por edad.<br><br><b>Autores:</b> ASTM C109/C109M; Yüzer et al. (2013); Ahmad et al. (2015).'],
+  b3: ['B3 – SEM + ITZ','Fragmentos fracturados internos del mejor desempeño mecánico (esperado: 3.5% tratada) y control. Detención de hidratación en alcohol 7 días o secado a 50 °C. Recubrimiento con oro. SEM 15–20 kV. Foco en la Zona de Transición Interfacial (ITZ): huecos, adherencia, cristales C-S-H.<br><br><b>Autores:</b> Choi (2022); Johar et al. (2012); Savastano Jr. et al. (1999); Chabannes et al. (2016); Saeed-Ismaeilimoghadam et al. (2025).'],
+  b4: ['B4 – Compresión 180 días','Curado húmedo estándar hasta 180 días. Ruptura uniaxial. Cruce con datos de 28 días → factor de envejecimiento. Verificación de: (1) mineralización por portlandita (Ca(OH)₂) en lumen de fibra, y (2) hidrólisis alcalina de celulosa.<br><br><b>Autores:</b> Gu et al. (2022); Wei & Meyer (2015); Mohr et al. (2005/2006).'],
+  c1: ['C1 – Acondicionamiento e inmersión','Curado húmedo estándar de 28 días completado. Secado superficial y pesaje inicial de precisión (masa de referencia). Inmersión completa en NaCl 5% a temperatura ambiente de laboratorio.<br><br><b>Autores:</b> Justin et al. (2025); Marvila et al. (2020); Rocha et al. (2022).'],
+  c2: ['C2 – Evaluación a 28 y 56 días','Extracción, secado al aire y pesaje. % de cambio de masa (indicador de deterioro y aumento de porosidad). Compresión uniaxial. UPV (Velocidad de Pulso Ultrasónico) no destructivo. Comparación vs probetas gemelas en agua limpia (pérdida neta de capacidad de carga).<br><br><b>Autores:</b> Justin et al. (2025); Xie et al. (2015).'],
+  c3: ['C3 – Evaluación a 180 días','Extracción del último grupo. Pérdida de masa + compresión uniaxial. Evaluación de eficacia del tratamiento: ¿la capa protectora de calcio frenó la infiltración de iones salinos? Análisis de hinchamiento por absorción y lixiviación/mineralización severa.<br><br><b>Autores:</b> Wei & Meyer (2015); Mohr et al. (2005/2006).'],
+  d1: ['D1 – Análisis estadístico integral','Tabulación de: % remoción de lignina, tiempos de fraguado, resistencias a compresión, pérdida de masa, densidades. ANOVA multifactorial (MANOVA) al 95% de confianza. Variables independientes: tipo de tratamiento, concentración (1/5/10%) y % adición de fibra (2/3.5/5%). Post-hoc: LSD de Fisher y test de Tukey (p<0.05).<br><br><b>Autores:</b> Gómez Mejía et al. (2023); Sánchez-Echeverri et al. (2020).'],
+  d2: ['D2 – Redacción y presentación final','Conclusiones definitivas sobre tratamiento óptimo y dosificación óptima (validar sinergia tratamiento 5–10% + dosificación 3.5%). Ajustes de redacción según observaciones del comité revisor. Bibliografía final. Gráficos comparativos (barras con desviación estándar o superficies de respuesta). Defensa pública del proyecto.']
+};
+
+function openZoom(key, fallbackTitle, fallbackBody) {
+  var d = zoomData[key];
+  var title = d ? d[0] : fallbackTitle;
+  var body = d ? d[1] : fallbackBody;
+  document.getElementById('zoom-title').textContent = title;
+  document.getElementById('zoom-body').innerHTML = body;
+  document.getElementById('zoom-overlay').classList.add('open');
+}
+function closeZoom(e) {
+  if (!e || e.target === document.getElementById('zoom-overlay')) {
+    document.getElementById('zoom-overlay').classList.remove('open');
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'Escape') closeZoom();
+});
+</script>
